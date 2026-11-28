@@ -1,6 +1,14 @@
 import os
+import sys
 import cv2
 import numpy as np
+
+try:
+    import jax  # noqa: F401
+except Exception:
+    # Prevent TensorFlow's optional tflite->jax import from raising AttributeError on mismatched ml_dtypes
+    sys.modules.setdefault("jax", None)
+
 import tensorflow as tf
 from tensorflow.keras.applications.efficientnet import preprocess_input
 

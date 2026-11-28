@@ -31,7 +31,9 @@ async def analyze_image(file: UploadFile = File(...)):
         logger.warning(f"Invalid file type uploaded: {file.content_type}")
         raise HTTPException(status_code=400, detail="Invalid file type. Please upload an image.")
 
-    file_path = os.path.join(UPLOAD_DIR, file.filename)
+    safe_name = os.path.basename(file.filename or "upload.jpg")
+    stored_filename = f"{int(time.time() * 1000)}_{safe_name}"
+    file_path = os.path.join(UPLOAD_DIR, stored_filename)
     try:
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
@@ -42,11 +44,17 @@ async def analyze_image(file: UploadFile = File(...)):
         logger.error(f"Failed to save uploaded file: {e}")
         raise HTTPException(status_code=500, detail="Could not save file")
 
+    img_w, img_h = None, None
+    probe_img = cv2.imread(file_path)
+    if probe_img is not None:
+        img_h, img_w = probe_img.shape[:2]
+
     # 1. Inference
     t0 = time.time()
     try:
         detections, annotated_image_path = detector.detect(file_path, UPLOAD_DIR)
         inference_time = time.time() - t0
+        inference_time_ms = round(inference_time * 1000, 1)
         logger.info(f"YOLO Inference completed in {inference_time:.3f}s. Found {len(detections)} detections.")
     except RuntimeError as e:
         logger.error(f"Inference error: {e}")
@@ -157,6 +165,10 @@ async def analyze_image(file: UploadFile = File(...)):
         gemini_report = f"Error generating explanation: {str(e)}\n\nThis analysis is AI-assisted and is not a medical diagnosis."
 
     # 6. Save to Database
+    saved_id = None
+    saved_created_at = None
+    original_image_url = f"/uploads/{stored_filename}"
+    annotated_image_url = f"/uploads/{os.path.basename(annotated_image_path)}"
     try:
         from backend.database.database import SessionLocal
         from backend.database.models import AnalysisReport
@@ -169,10 +181,17 @@ async def analyze_image(file: UploadFile = File(...)):
             reasoning=risk_data.get("reasoning", {}),
             overall_health_score=risk_data.get("overall_health_score", 0),
             gemini_report=gemini_report,
-            annotated_image_url=f"/uploads/{os.path.basename(annotated_image_path)}"
+            annotated_image_url=annotated_image_url,
+            original_image_url=original_image_url,
+            sample_name=safe_name,
+            detections=filtered_detections,
+            inference_time_ms=inference_time_ms,
         )
         db.add(new_report)
         db.commit()
+        db.refresh(new_report)
+        saved_id = new_report.id
+        saved_created_at = new_report.created_at.isoformat() + "Z" if new_report.created_at else None
         db.close()
         logger.info("Successfully saved report to SQLite database.")
     except Exception as e:
@@ -180,11 +199,19 @@ async def analyze_image(file: UploadFile = File(...)):
 
     try:
         return AnalysisResponse(
+            sample_id=saved_id,
+            sample_name=safe_name,
+            created_at=saved_created_at,
             counts=CellCounts(**counts_dict),
             statistics=stats_dict,
             morphology=morphology_data,
             gemini_report=gemini_report,
-            annotated_image_url=f"/uploads/{os.path.basename(annotated_image_path)}",
+            annotated_image_url=annotated_image_url,
+            original_image_url=original_image_url,
+            detections=filtered_detections,
+            inference_time_ms=inference_time_ms,
+            image_width=img_w,
+            image_height=img_h,
             disease_risks=risk_data["disease_risks"],
             overall_health_score=risk_data["overall_health_score"],
             reasoning=risk_data["reasoning"]
@@ -365,12 +392,29 @@ async def debug_detections(image_filename: str = "t2.jpg"):
 
 @router.get("/debug/status")
 async def debug_status():
+    from backend.services.morphology_service import MORPHOLOGY_CLASSES
+    db_ok = False
+    try:
+        from sqlalchemy import text
+        from backend.database.database import SessionLocal
+        db = SessionLocal()
+        db.execute(text("SELECT 1"))
+        db.close()
+        db_ok = True
+    except Exception:
+        db_ok = False
+
     try:
         return {
             "backend": True,
             "yolo_loaded": detector.is_loaded() if detector else False,
+            "tf_loaded": morphology_service.model is not None,
             "gemini_available": gemini.is_configured() if gemini else False,
+            "database_connected": db_ok,
             "model_path": detector.model_path if detector and detector.is_loaded() else None,
+            "class_names": detector.get_class_names() if detector and detector.is_loaded() else [],
+            "morphology_classes": MORPHOLOGY_CLASSES,
+            "model_version": "YOLOv8",
             "api_version": "1.0.0",
             "last_error": None
         }
@@ -378,11 +422,228 @@ async def debug_status():
         return {
             "backend": True,
             "yolo_loaded": False,
+            "tf_loaded": False,
             "gemini_available": False,
+            "database_connected": db_ok,
             "model_path": None,
+            "class_names": [],
+            "morphology_classes": MORPHOLOGY_CLASSES,
+            "model_version": "YOLOv8",
             "api_version": "1.0.0",
             "last_error": str(e)
         }
+
+
+def _resolve_original_image_url(annotated_url: str | None, stored_original_url: str | None) -> str | None:
+    if stored_original_url:
+        filename = os.path.basename(stored_original_url)
+        if os.path.exists(os.path.join(UPLOAD_DIR, filename)):
+            return f"/uploads/{filename}"
+    if annotated_url:
+        base = os.path.basename(annotated_url)
+        if base.startswith("annotated_"):
+            candidate = base[len("annotated_"):]
+            if os.path.exists(os.path.join(UPLOAD_DIR, candidate)):
+                return f"/uploads/{candidate}"
+    return None
+
+
+def _derive_sample_name(report) -> str:
+    if getattr(report, "sample_name", None):
+        return report.sample_name
+    if report.annotated_image_url:
+        base = os.path.basename(report.annotated_image_url)
+        if base.startswith("annotated_"):
+            return base[len("annotated_"):]
+        return base
+    return f"sample_{report.id}"
+
+
+def _serialize_report(report) -> dict:
+    annotated_url = report.annotated_image_url
+    original_url = _resolve_original_image_url(annotated_url, getattr(report, "original_image_url", None))
+    return {
+        "id": report.id,
+        "sample_identifier": f"SMR-{report.id:04d}",
+        "sample_name": _derive_sample_name(report),
+        "created_at": report.created_at.isoformat() + "Z" if report.created_at else None,
+        "counts": report.counts or {},
+        "statistics": report.statistics or {},
+        "morphology": report.morphology or {},
+        "disease_risks": report.disease_risks or {},
+        "reasoning": report.reasoning or {},
+        "overall_health_score": report.overall_health_score,
+        "gemini_report": report.gemini_report or "",
+        "annotated_image_url": annotated_url,
+        "original_image_url": original_url,
+        "detections": getattr(report, "detections", None) or [],
+        "inference_time_ms": getattr(report, "inference_time_ms", None),
+        "status": "Completed",
+    }
+
+
+@router.get("/dashboard/stats")
+async def get_dashboard_stats(days: int | None = None):
+    from datetime import datetime, timedelta
+    from backend.database.database import SessionLocal
+    from backend.database.models import AnalysisReport
+
+    db = SessionLocal()
+    try:
+        query = db.query(AnalysisReport)
+        if days is not None and days > 0:
+            cutoff = datetime.utcnow() - timedelta(days=days)
+            query = query.filter(AnalysisReport.created_at >= cutoff)
+        reports = query.order_by(AnalysisReport.created_at.desc()).all()
+        total_samples = len(reports)
+
+        total_rbc = 0
+        total_wbc = 0
+        total_platelets = 0
+        total_cells = 0
+
+        conf_sum = 0.0
+        conf_count = 0
+        rbc_conf_sum, rbc_conf_n = 0.0, 0
+        wbc_conf_sum, wbc_conf_n = 0.0, 0
+        plt_conf_sum, plt_conf_n = 0.0, 0
+        health_sum, health_n = 0.0, 0
+        inf_sum, inf_n = 0.0, 0
+
+        morph_totals: dict[str, int] = {}
+
+        for r in reports:
+            c = r.counts or {}
+            total_rbc += int(c.get("rbc_count", 0) or 0)
+            total_wbc += int(c.get("wbc_count", 0) or 0)
+            total_platelets += int(c.get("platelet_count", 0) or 0)
+            total_cells += int(c.get("total_cells", 0) or 0)
+
+            s = r.statistics or {}
+            avg_c = s.get("avg_confidence")
+            if isinstance(avg_c, (int, float)) and avg_c > 0:
+                conf_sum += float(avg_c)
+                conf_count += 1
+
+            class_confs = s.get("class_confidences") or {}
+            if isinstance(class_confs.get("RBC"), (int, float)):
+                rbc_conf_sum += float(class_confs["RBC"])
+                rbc_conf_n += 1
+            if isinstance(class_confs.get("WBC"), (int, float)):
+                wbc_conf_sum += float(class_confs["WBC"])
+                wbc_conf_n += 1
+            if isinstance(class_confs.get("Platelets"), (int, float)):
+                plt_conf_sum += float(class_confs["Platelets"])
+                plt_conf_n += 1
+
+            if r.overall_health_score is not None:
+                health_sum += float(r.overall_health_score)
+                health_n += 1
+
+            inf_ms = getattr(r, "inference_time_ms", None)
+            if isinstance(inf_ms, (int, float)) and inf_ms > 0:
+                inf_sum += float(inf_ms)
+                inf_n += 1
+
+            m = r.morphology or {}
+            for k, v in (m.get("counts") or {}).items():
+                morph_totals[k] = morph_totals.get(k, 0) + int(v or 0)
+
+        recent = [_serialize_report(r) for r in reports[:6]]
+        last_updated = recent[0]["created_at"] if recent else None
+
+        return {
+            "total_samples": total_samples,
+            "total_cells_detected": total_cells,
+            "total_rbc": total_rbc,
+            "total_wbc": total_wbc,
+            "total_platelets": total_platelets,
+            "avg_confidence": round(conf_sum / conf_count, 4) if conf_count else None,
+            "avg_rbc_confidence": round(rbc_conf_sum / rbc_conf_n, 4) if rbc_conf_n else None,
+            "avg_wbc_confidence": round(wbc_conf_sum / wbc_conf_n, 4) if wbc_conf_n else None,
+            "avg_platelet_confidence": round(plt_conf_sum / plt_conf_n, 4) if plt_conf_n else None,
+            "avg_health_score": round(health_sum / health_n, 1) if health_n else None,
+            "avg_inference_time_ms": round(inf_sum / inf_n, 1) if inf_n else None,
+            "cell_distribution": {
+                "RBC": {
+                    "count": total_rbc,
+                    "percentage": round((total_rbc / total_cells) * 100, 1) if total_cells else 0.0,
+                },
+                "WBC": {
+                    "count": total_wbc,
+                    "percentage": round((total_wbc / total_cells) * 100, 1) if total_cells else 0.0,
+                },
+                "Platelets": {
+                    "count": total_platelets,
+                    "percentage": round((total_platelets / total_cells) * 100, 1) if total_cells else 0.0,
+                },
+            },
+            "morphology_distribution": morph_totals,
+            "recent_analyses": recent,
+            "last_updated": last_updated,
+        }
+    finally:
+        db.close()
+
+
+@router.get("/history")
+async def get_history(limit: int = 100, offset: int = 0, search: str | None = None):
+    from backend.database.database import SessionLocal
+    from backend.database.models import AnalysisReport
+
+    db = SessionLocal()
+    try:
+        reports = db.query(AnalysisReport).order_by(AnalysisReport.created_at.desc()).all()
+        serialized = [_serialize_report(r) for r in reports]
+        if search:
+            q = search.strip().lower()
+            serialized = [
+                item for item in serialized
+                if q in item["sample_identifier"].lower()
+                or q in item["sample_name"].lower()
+                or q in (item["gemini_report"] or "").lower()
+                or q in (item["created_at"] or "").lower()
+            ]
+        total = len(serialized)
+        return {
+            "total": total,
+            "items": serialized[offset: offset + limit],
+        }
+    finally:
+        db.close()
+
+
+@router.get("/history/{report_id}")
+async def get_history_item(report_id: int):
+    from backend.database.database import SessionLocal
+    from backend.database.models import AnalysisReport
+
+    db = SessionLocal()
+    try:
+        report = db.query(AnalysisReport).filter(AnalysisReport.id == report_id).first()
+        if not report:
+            raise HTTPException(status_code=404, detail="Analysis record not found")
+        return _serialize_report(report)
+    finally:
+        db.close()
+
+
+@router.delete("/history/{report_id}")
+async def delete_history_item(report_id: int):
+    from backend.database.database import SessionLocal
+    from backend.database.models import AnalysisReport
+
+    db = SessionLocal()
+    try:
+        report = db.query(AnalysisReport).filter(AnalysisReport.id == report_id).first()
+        if not report:
+            raise HTTPException(status_code=404, detail="Analysis record not found")
+        db.delete(report)
+        db.commit()
+        return {"deleted": True, "id": report_id}
+    finally:
+        db.close()
+
 
 @router.get("/model-info", response_model=ModelInfoResponse)
 async def model_info():

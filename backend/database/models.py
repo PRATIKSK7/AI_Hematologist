@@ -18,3 +18,7 @@ class AnalysisReport(Base):
     
     gemini_report = Column(Text, nullable=True)
     annotated_image_url = Column(String, nullable=True)
+    original_image_url = Column(String, nullable=True)
+    sample_name = Column(String, nullable=True)
+    detections = Column(JSON, default=list)
+    inference_time_ms = Column(Float, nullable=True)

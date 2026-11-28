@@ -112,9 +112,10 @@ class PDFService:
             risk_data = [
                 ["Metric", "Risk Score (0-100)"],
                 ["Overall Health Score", str(overall_health_score)],
-                ["Anemia Risk", str(disease_risks.get('anemia', 0))],
+                ["Iron Deficiency Anemia", str(disease_risks.get('iron_deficiency_anemia', disease_risks.get('anemia', 0)))],
+                ["Hereditary Spherocytosis", str(disease_risks.get('hereditary_spherocytosis', 0))],
+                ["Hemolytic Anemia / DIC", str(disease_risks.get('hemolytic_anemia', 0))],
                 ["Leukemia Risk", str(disease_risks.get('leukemia', 0))],
-                ["Thrombocytopenia Risk", str(disease_risks.get('thrombocytopenia', 0))],
                 ["Infection Risk", str(disease_risks.get('infection', 0))]
             ]
             

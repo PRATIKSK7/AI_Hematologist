@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 class CellCounts(BaseModel):
     rbc_count: int
@@ -30,14 +30,22 @@ class MorphologyData(BaseModel):
     cell_predictions: List[CellPrediction] = []
 
 class AnalysisResponse(BaseModel):
+    sample_id: Optional[int] = None
+    sample_name: Optional[str] = None
+    created_at: Optional[str] = None
     counts: CellCounts
     statistics: Dict[str, Any]
-    morphology: MorphologyData = None
+    morphology: Optional[MorphologyData] = None
     gemini_report: str
     annotated_image_url: str
-    disease_risks: DiseaseRisks = None
-    overall_health_score: int = None
-    reasoning: Dict[str, str] = None
+    original_image_url: Optional[str] = None
+    detections: Optional[List[Dict[str, Any]]] = None
+    inference_time_ms: Optional[float] = None
+    image_width: Optional[int] = None
+    image_height: Optional[int] = None
+    disease_risks: Optional[DiseaseRisks] = None
+    overall_health_score: Optional[int] = None
+    reasoning: Optional[Dict[str, str]] = None
 
 class HealthResponse(BaseModel):
     backend: bool
@@ -53,8 +61,8 @@ class ModelInfoResponse(BaseModel):
 class PdfRequest(BaseModel):
     counts: Dict[str, Any]
     statistics: Dict[str, Any]
-    morphology: Dict[str, Any] = None
+    morphology: Optional[Dict[str, Any]] = None
     gemini_report: str
     annotated_image_url: str
-    disease_risks: Dict[str, int] = None
-    overall_health_score: int = None
+    disease_risks: Optional[Dict[str, int]] = None
+    overall_health_score: Optional[int] = None

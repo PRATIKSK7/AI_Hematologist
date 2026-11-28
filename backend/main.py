@@ -60,9 +60,22 @@ async def startup_event():
         
     # Check Database
     try:
+        from sqlalchemy import text
         from backend.database.database import Base, engine
         import backend.database.models # Import models to ensure they are registered
         Base.metadata.create_all(bind=engine)
+        # Safely migrate existing SQLite table with additive nullable columns
+        with engine.begin() as conn:
+            cols = [row[1] for row in conn.execute(text("PRAGMA table_info(analysis_reports)")).fetchall()]
+            migrations = {
+                "original_image_url": "ALTER TABLE analysis_reports ADD COLUMN original_image_url VARCHAR",
+                "sample_name": "ALTER TABLE analysis_reports ADD COLUMN sample_name VARCHAR",
+                "detections": "ALTER TABLE analysis_reports ADD COLUMN detections JSON",
+                "inference_time_ms": "ALTER TABLE analysis_reports ADD COLUMN inference_time_ms FLOAT",
+            }
+            for col_name, ddl in migrations.items():
+                if col_name not in cols:
+                    conn.execute(text(ddl))
         logger.info("✅ Database Engine: Online")
         db_loaded = True
     except Exception as e:

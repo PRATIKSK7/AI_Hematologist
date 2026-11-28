@@ -1,176 +1,177 @@
 <div align="center">
-  <img src="screenshots/banner.png" alt="AI Hematologist Banner" width="100%">
 
-# 🔬 AI Hematologist
-**Intelligent Blood Smear Analysis & Clinical Copilot Platform**
+# AI Hematologist
+### AI-Powered Blood Cell Detection, Classification & Microscopy Intelligence
 
-[![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
-[![TensorFlow](https://img.shields.io/badge/TensorFlow-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
-[![YOLOv8](https://img.shields.io/badge/YOLOv8-00FFFF?style=for-the-badge&logo=yolo&logoColor=black)](https://ultralytics.com/)
-[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-8E75B2?style=for-the-badge&logo=google&logoColor=white)](https://deepmind.google/technologies/gemini/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![SQLite](https://img.shields.io/badge/SQLite-07405E?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-080F1C?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-111C2D?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-111C2D?style=for-the-badge&logo=typescript&logoColor=3178C6)](https://www.typescriptlang.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.136+-080F1C?style=for-the-badge&logo=fastapi&logoColor=009688)](https://fastapi.tiangolo.com/)
+[![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-DC3545?style=for-the-badge)](https://ultralytics.com/)
+[![TensorFlow](https://img.shields.io/badge/TensorFlow-EfficientNetB0-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
+[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-AI%20Copilot-8E75B2?style=for-the-badge&logo=google&logoColor=white)](https://deepmind.google/technologies/gemini/)
+[![SQLite](https://img.shields.io/badge/SQLite-Persistence-07405E?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-An end-to-end AI-powered hematology analysis system leveraging Computer Vision, Deep Learning, and Generative AI to automate microscopic blood smear diagnostics.
+An end-to-end medical AI platform for peripheral blood smear analysis—combining real-time **YOLOv8** cell localization, **EfficientNetB0** erythrocyte morphology classification, interactive digital microscopy, **Google Gemini** narrative synthesis, and structured laboratory reporting.
 
 </div>
 
 ---
 
-## 📖 Project Overview
+## Main Dashboard Preview
 
-**AI Hematologist** is a full-stack, state-of-the-art diagnostic assistant designed to bridge the gap between AI and pathology. By ingesting microscopic blood smear images, the system utilizes a multi-stage deep learning pipeline to detect, crop, and classify individual blood components with high precision.
-
-Coupled with a **Google Gemini AI Medical Copilot**, the platform not only detects morphological anomalies but autonomously generates human-readable clinical reports, empowering researchers and healthcare professionals with instant, explainable insights.
+![AI Hematologist Dashboard](docs/screenshots/dashboard-v2.png)
 
 ---
 
-## 🧠 AI Components & Deep Learning Pipeline
+## About the Project
 
-### 1. Object Detection Engine
-- **Architecture**: Ultralytics YOLOv8
-- **Purpose**: High-speed, real-time spatial detection of blood components.
-- **Capabilities**: 
-  - Localizes **Red Blood Cells (RBC)**, **White Blood Cells (WBC)**, and **Platelets**.
-  - Generates highly accurate bounding boxes and confidence scores for downstream extraction.
-  - Mitigates overlapping cells via advanced Non-Maximum Suppression (NMS).
+Manual microscopic examination of peripheral blood smears is time-consuming, requires specialized expertise, and is prone to inter-observer variability when counting dense fields of erythrocytes, leukocytes, and platelets.
 
-### 2. RBC Morphology AI Model
-- **Architecture**: EfficientNetB0 (Transfer Learning)
-- **Dataset**: Chula RBC-12 Dataset
-- **Image Resolution**: 224x224 RGB
-- **Classes (11)**:
-  `Normal`, `Macrocyte`, `Microcyte`, `Spherocyte`, `TargetCell`, `Stomatocyte`, `Ovalocyte`, `Schistocyte`, `BurrCell`, `Hypochromia`, `Elliptocyte`
-- **Training Pipeline**:
-  Built on **TensorFlow 2.x / Keras**, utilizing heavy data augmentation, class balancing weights, `EarlyStopping`, and `ReduceLROnPlateau`.
+**AI Hematologist** addresses this workflow by automating blood smear image inspection inside a clinical-grade web platform:
 
-**Automated Disease Risk Engine**:
-The system maps aggregated morphological distributions to clinical risks:
-- `Microcyte + Hypochromia` → **Iron Deficiency Anemia Risk**
-- `Spherocyte` → **Hereditary Spherocytosis Risk**
-- `Schistocyte` → **Hemolytic Anemia Risk**
-- `Elliptocyte` → **Hereditary Elliptocytosis Risk**
-
-### 3. Generative AI Medical Copilot
-- **Engine**: Google Gemini AI
-- **Purpose**: Translates raw tensor probabilities and bounded box arrays into a conversational, clinical-style summary.
-- **Features**: Explains detected abnormalities, calculates health scores, provides context for the risk engine, and formats data for one-click PDF export.
+- **Spatial Cell Detection**: A custom-trained **YOLOv8** detector localizes **Red Blood Cells (RBC)**, **White Blood Cells (WBC)**, and **Platelets**, applying centroid-based duplicate removal and platelet area filtering to reduce false positives.
+- **Erythrocyte Morphology Profiling**: Every detected RBC bounding box is cropped, padded, and classified by a **TensorFlow/Keras EfficientNetB0** model trained across **11 Chula RBC-12 morphological classes**.
+- **Research & Educational Utility**: Built for laboratory research, hematology education, and computer-vision demonstration—pairing quantitative model outputs and confidence distributions with interactive microscopy inspection and exportable reports.
 
 ---
 
-## 🏛️ System Architecture
+## Key Features
 
-### Complete System Architecture
+- **AI-Powered Blood Cell Detection**: Automated detection and counting of `RBC`, `WBC`, and `Platelets` from uploaded smear images (`JPEG`, `PNG`, `WEBP`, `BMP`, `TIFF`).
+- **YOLOv8 Spatial Localization**: High-resolution (`1024×1024`) inference with class-specific confidence thresholds, centroid distance deduplication, and platelet area filtering.
+- **EfficientNetB0 Erythrocyte Morphology Classification**: Crops each detected RBC (`224×224 RGB`) and classifies across 11 subtypes: `BurrCell`, `Elliptocyte`, `Hypochromia`, `Macrocyte`, `Microcyte`, `Normal`, `Ovalocyte`, `Schistocyte`, `Spherocyte`, `Stomatocyte`, and `TargetCell`.
+- **Interactive Microscopy Viewer**: Smooth zoom (`50%–500%`), drag pan, fit-to-screen, reset, fullscreen mode, `Annotated` / `Original` / `Split` comparison slider, and `Interactive Boxes` SVG overlay with class toggles, confidence threshold filtering, and cell selection.
+- **Cell Classification & Confidence Analytics**: Real-time charts for blood cell distribution, class-wise counts, confidence histograms, heuristic screening vector maps, and RBC morphology breakdowns.
+- **Analysis History & SQLite Persistence**: Searchable, filterable, sortable laboratory sample archive backed by SQLite (`reports.db`) with safe record deletion.
+- **Professional Report Generation**: Print-ready laboratory report layout (`@media print`) and server-side PDF report generation via ReportLab (`POST /generate-pdf`).
+- **Interactive Medical Analytics Dashboard**: Live KPI cards, chronological sparklines, recent smear activity feed, time-windowed cell distribution (`All Samples`, `Last 7 Days`, `Last 30 Days`), and live backend/model health telemetry.
 
-```mermaid
-graph TD
-    User([Clinician / User]) -->|Uploads Image| NextJS[Next.js 15 Dashboard]
-    NextJS -->|REST API| FastAPI[FastAPI Backend]
-    
-    FastAPI --> YOLO[YOLOv8 Detection Engine]
-    FastAPI --> EffNet[EfficientNetB0 Morphology Classifier]
-    FastAPI --> Gemini[Google Gemini AI Copilot]
-    
-    FastAPI --> DB[(SQLite Database)]
-    DB -->|History| NextJS
-```
+---
 
-### AI Inference Pipeline
+## Application Screenshots
+
+#### Dashboard
+Live laboratory overview displaying real aggregated sample and cell counts, recent smear activity thumbnails, blood cell distribution, system telemetry gauges, and quick-access navigation.
+
+![AI Hematologist Dashboard](docs/screenshots/dashboard-v2.png)
+
+#### Blood Cell Analysis
+Interactive specimen upload stage with drag-and-drop, format/size validation, image resolution preview, replace/remove controls, and multi-stage inference progress tracking.
+
+![Blood Cell Analysis](docs/screenshots/blood-cell-analysis-v2.png)
+
+#### AI Detection Results
+Post-inference workspace showing side-by-side original vs. AI-annotated split comparison, class cards (`RBC`, `WBC`, `Platelets`), heuristic risk screening, interactive detection table, confidence histogram, and morphology breakdown.
+
+![AI Detection Results](docs/screenshots/detection-results-v2.png)
+
+#### Microscopy Viewer
+Dedicated high-precision digital microscopy workstation with zoom/pan controls, interactive SVG bounding boxes, class filters, confidence threshold slider, and specimen metadata inspector.
+
+![Microscopy Viewer](docs/screenshots/microscopy-viewer-v2.png)
+
+#### Analysis History
+Persistent SQLite sample archive with real-time search, score filtering, multi-column sorting, inline smear thumbnails, and direct links to reports and microscopy inspection.
+
+![Analysis History](docs/screenshots/analysis-history-v2.png)
+
+#### Reports
+Laboratory reports hub featuring sample selection, dual specimen plates, print-optimized PDF export, and server-side ReportLab PDF generation.
+
+![Reports Dashboard](docs/screenshots/reports-v2.png)
+
+#### Report Preview
+Complete structured laboratory report combining original and AI-annotated plates, class-wise detection summary, RBC morphology breakdown, Gemini AI narrative, model attribution, and medical disclaimer.
+
+![Report Preview](docs/screenshots/report-preview-v2.png)
+
+#### Model Information
+Live system diagnostics and model registry detailing YOLOv8 weights, EfficientNetB0 morphology classes, FastAPI/SQLite/Gemini health status, and observed database telemetry.
+
+![Model Information](docs/screenshots/model-information-v2.png)
+
+#### Settings
+Workspace configuration for operator/lab identity, default microscopy viewing mode, bounding-box label defaults, confidence filter presets, and live backend connectivity checks.
+
+![Settings](docs/screenshots/settings-v2.png)
+
+#### Responsive Dashboard
+Adaptive mobile layout (`390×844`) with collapsible drawer navigation, stacked KPI cards, interactive charts, and zero horizontal overflow.
+
+![Mobile Dashboard](docs/screenshots/mobile-dashboard-v2.png)
+
+---
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| **Frontend** | Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS v4, Framer Motion, Recharts, Lucide Icons, Axios |
+| **Backend API** | Python 3.10+, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy, ReportLab |
+| **Computer Vision & ML** | Ultralytics YOLOv8 (`best.pt`), TensorFlow / Keras (`EfficientNetB0` — `morphology_model.keras`), OpenCV, NumPy |
+| **Generative AI** | Google GenAI SDK (`gemini-2.5-flash` / `gemini-2.5-pro`) with automatic local fallback engine |
+| **Database & Storage** | SQLite (`reports.db`, PostgreSQL-ready via `DATABASE_URL`), Local Static Uploads (`/uploads`) |
+
+---
+
+## System Architecture
 
 ```mermaid
 flowchart LR
-    A[Image Upload] --> B[Preprocessing & Resizing]
-    B --> C[YOLOv8 Cell Detection]
-    C -->|RBC Bounding Boxes| D[EfficientNetB0 Classification]
-    D --> E[Aggregated Risk Analysis]
-    E --> F[Gemini Clinical Report]
+    UI["Next.js 16 Frontend<br/>(Dashboard, Analysis, Microscopy, Reports)"] -->|REST / Multipart Upload| API["FastAPI Backend<br/>(backend/main.py)"]
+    API --> PRE["OpenCV Image Processing<br/>& Validation"]
+    PRE --> YOLO["YOLOv8 Detector<br/>(RBC · WBC · Platelets)"]
+    YOLO -->|Centroid NMS & Area Filter| COUNTS["Cell Counts &<br/>Confidence Stats"]
+    YOLO -->|Cropped RBC Boxes 224x224| EFF["EfficientNetB0 Classifier<br/>(11 RBC Morphology Classes)"]
+    COUNTS --> RISK["Heuristic Disease<br/>Risk Engine"]
+    EFF --> RISK
+    RISK --> GEMINI["Google Gemini Copilot<br/>(with Local Fallback)"]
+    GEMINI --> DB[("SQLite Database<br/>reports.db")]
+    COUNTS --> PDF["ReportLab PDF<br/>Report Generator"]
+    DB -->|History & Stats| UI
 ```
 
 ---
 
-## ✨ Project Features
+## How It Works
 
-- ✔️ **Real-time Blood Cell Detection**: Pinpoint RBCs, WBCs, and Platelets instantly.
-- ✔️ **RBC Morphology Classification**: 11-class deep learning categorization for every single red blood cell.
-- ✔️ **Disease Risk Assessment**: Algorithmic medical mapping of cell distributions to specific hematological conditions.
-- ✔️ **AI Clinical Report Generation**: LLM-powered context and summaries.
-- ✔️ **Interactive Visual Workspace**: Pan, zoom, and toggle bounding boxes on the Next.js glassmorphism dashboard.
-- ✔️ **PDF Export**: Generate downloadable, formatted medical reports.
-- ✔️ **Model Confidence Scores**: Full transparency into neural network logit distributions.
-
----
-
-## 📸 Visual Showcase
-
-### Command Center Dashboard
-![Dashboard](screenshots/dashboard.png)
-
-### Interactive Visual Workspace (Real-Time Detection)
-![Visual Workspace](screenshots/workspace.png)
-
-### Historical Analysis Reports
-![History](screenshots/history.png)
-
-### System Diagnostics
-![Diagnostics](screenshots/diagnostics.png)
+1. **Upload Blood Smear Image**: The user drags and drops or browses a peripheral blood smear image (`JPEG`, `PNG`, `WEBP`, `BMP`, or `TIFF`) in the **Blood Cell Analysis** workspace (`POST /analyze`).
+2. **Image Preprocessing & Storage**: FastAPI validates the MIME type, persists the original smear to `uploads/`, and reads image dimensions via OpenCV.
+3. **YOLOv8 Cell Detection**: `DetectorService` runs YOLOv8 inference at `1024×1024`, applies class-specific confidence thresholds and platelet area filtering (`area <= 1000` for platelets), and removes overlapping same-class detections using centroid distance deduplication.
+4. **EfficientNetB0 Morphology Classification**: When RBC bounding boxes are detected, `MorphologyService` crops each erythrocyte with 5% padding, resizes to `224×224 RGB`, applies `efficientnet.preprocess_input`, and runs batch prediction across all 11 Chula RBC-12 classes.
+5. **Result Processing & Risk Heuristics**: `DiseasePredictor` computes screening scores from cell counts and morphology percentages while `GeminiService` synthesizes a structured clinical summary (falling back cleanly to a local template engine if the Gemini API is unavailable).
+6. **Visualization**: The frontend renders the annotated image, split-comparison slider, interactive SVG bounding-box viewer, class distribution donut chart, confidence histogram, and RBC morphology chart.
+7. **Analysis Persistence & Reporting**: Results, detections, and inference latency are saved to SQLite (`analysis_reports`), immediately populating **Dashboard**, **Microscopy**, **Analysis History**, and **Reports** (with one-click PDF export via `POST /generate-pdf`).
 
 ---
 
-## 📊 Model Performance
+## Installation and Execution
 
-Our EfficientNetB0 morphology classifier was trained with strict validation monitoring.
-
-- **Test Accuracy**: ~94% (Varies by class distribution)
-- **Precision / Recall / F1**: Highly balanced across all 11 Chula RBC-12 classes via weighted categorical crossentropy.
-
-| Confusion Matrix | Training Accuracy | Training Loss |
-|:---:|:---:|:---:|
-| ![Confusion Matrix](results/confusion_matrix.png) | ![Accuracy](results/training_accuracy.png) | ![Loss](results/training_loss.png) |
-
----
-
-## 📂 Project Structure
-
-```text
-AI_Hematologist/
-├── frontend/             # Next.js 15, React, TailwindCSS, Shadcn UI
-├── backend/              # FastAPI, TensorFlow 2.16, OpenCV, Gemini integration
-│   ├── api/              # RESTful API routers
-│   ├── services/         # Core business logic (YOLO, EffNet, Disease Engine)
-│   ├── models/           # SQLite SQLAlchemy schemas
-│   └── database/         # Database connection logic
-├── models/               # Saved Weights (.pt and .keras files)
-├── datasets/             # Chula RBC-12 / Training Data
-├── scripts/              # Training, evaluation, and test scripts
-├── outputs/              # Generated reports and debug crops
-└── README.md             # Project documentation
-```
-
----
-
-## 🚀 Installation & Setup
+### Prerequisites
+- **Python 3.10+**
+- **Node.js 18+** and **npm**
+- Trained model files present at `backend/models/weights/best.pt` and `models/morphology_model.keras`
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/yourusername/AI_Hematologist.git
+git clone https://github.com/PRATIKSK7/AI_Hematologist.git
 cd AI_Hematologist
 ```
 
-### 2. Backend Setup (FastAPI & TensorFlow)
-Requires Python 3.10+
+### 2. Backend Setup (FastAPI + YOLOv8 + TensorFlow)
 ```bash
-python -m venv venv
-source venv/bin/activate  # Or `venv\Scripts\activate` on Windows
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 
-# Create .env file and add your Gemini API Key
-echo "GEMINI_API_KEY=your_api_key_here" > backend/.env
+# Configure Gemini API key (optional; local fallback engine activates if omitted)
+cp .env.example backend/.env
+# Edit backend/.env and set GEMINI_API_KEY=your_api_key_here
 
-# Start the server
-uvicorn backend.main:app --reload
+# Start the FastAPI server
+uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 ### 3. Frontend Setup (Next.js)
@@ -179,55 +180,102 @@ cd frontend
 npm install
 npm run dev
 ```
-Navigate to `http://localhost:3000` in your browser.
+Open `http://127.0.0.1:3000` (or `http://localhost:3000`) in your browser.
 
----
-
-## 📡 API Documentation
-
+### Core API Endpoints
 | Endpoint | Method | Description |
 |---|---|---|
-| `/analyze` | `POST` | Uploads an image, runs YOLO + EfficientNet, and returns full diagnostics & Gemini report. |
-| `/health` | `GET` | Returns real-time system diagnostics for the DB, YOLO engine, and Gemini API. |
-| `/generate-pdf` | `POST` | Accepts analysis JSON and returns a downloadable clinical PDF report link. |
+| `/analyze` | `POST` | Runs YOLOv8 detection, EfficientNetB0 RBC morphology, risk heuristics, Gemini summary, and persists to SQLite. |
+| `/dashboard/stats` | `GET` | Aggregates real sample, cell count, confidence, and morphology metrics (supports optional `?days=` window). |
+| `/history` | `GET` | Lists stored smear analyses with search and pagination. |
+| `/history/{report_id}` | `GET` / `DELETE` | Retrieves or removes a persisted analysis record. |
+| `/generate-pdf` | `POST` | Generates a downloadable ReportLab PDF report. |
+| `/health` | `GET` | Reports FastAPI, database, model, and Gemini readiness. |
+| `/model-info` | `GET` | Returns active YOLOv8 weights path and class names. |
 
 ---
 
-## 🔮 Future Improvements
+## Project Structure
 
-- **Larger Medical Datasets**: Integrating highly diverse, multi-hospital datasets for generalized robustness.
-- **Vision Transformers (ViT)**: Upgrading the classification backbone from EfficientNet to ViT for superior attention mapping.
-- **Expanded Disease Taxonomy**: Adding support for Malaria, Babesiosis, and Sickle Cell configurations.
-- **Cloud Deployment**: Containerizing with Docker & Kubernetes for AWS/GCP scalable inference.
-- **Doctor-in-the-loop**: Implementing an active learning feedback system for pathologists to correct edge-case predictions.
+```text
+AI_Hematologist/
+├── backend/
+│   ├── api/
+│   │   └── analyze_router.py        # Inference, dashboard stats, history, PDF & diagnostics routes
+│   ├── database/
+│   │   ├── database.py              # SQLAlchemy engine & session setup (SQLite / PostgreSQL)
+│   │   └── models.py                # AnalysisReport ORM model
+│   ├── models/
+│   │   └── weights/best.pt          # Trained YOLOv8 weights
+│   ├── services/
+│   │   ├── detector_service.py      # YOLOv8 inference & OpenCV annotation
+│   │   ├── count_cells.py           # Centroid deduplication & statistics
+│   │   ├── morphology_service.py    # EfficientNetB0 11-class RBC morphology classifier
+│   │   ├── disease_predictor.py     # Rule-based hematological risk heuristics
+│   │   ├── gemini_service.py        # Google Gemini report generator + local fallback
+│   │   └── pdf_service.py           # ReportLab PDF generator
+│   ├── tests/                       # Pytest unit & API test suite
+│   ├── config.py                    # Settings & JSON logging
+│   ├── main.py                      # FastAPI entry point & startup health checks
+│   ├── requirements.txt
+│   └── schemas.py                   # Pydantic response/request schemas
+├── frontend/
+│   ├── app/
+│   │   ├── page.tsx                 # Dashboard
+│   │   ├── analysis/page.tsx        # Blood Cell Analysis Workspace
+│   │   ├── microscopy/page.tsx      # Interactive Microscopy Viewer
+│   │   ├── history/page.tsx         # Analysis History
+│   │   ├── reports/page.tsx         # Laboratory Reports & Print Preview
+│   │   ├── models/page.tsx          # Model Information & Diagnostics
+│   │   ├── diagnostics/page.tsx     # Alias route to Model Diagnostics
+│   │   ├── settings/page.tsx        # Workspace & Viewer Settings
+│   │   ├── layout.tsx               # Root layout & typography
+│   │   └── globals.css              # Clinical midnight navy & crimson theme
+│   ├── components/
+│   │   ├── AppShell.tsx             # Collapsible sidebar, header & connectivity pill
+│   │   ├── MicroscopyCanvas.tsx     # Zoom, pan, split slider & interactive SVG overlay
+│   │   ├── VisualAnalytics.tsx      # Recharts distributions & morphology charts
+│   │   ├── RiskDashboard.tsx        # Heuristic risk assessment UI
+│   │   ├── BloodCellIcons.tsx       # Custom vector blood-cell icons, sparklines & gauges
+│   │   ├── BrandMark.tsx            # Brand emblem
+│   │   └── ToastProvider.tsx        # Clinical toast notifications
+│   ├── lib/
+│   │   ├── api.ts                   # Typed FastAPI client
+│   │   └── settings.ts              # Local workspace preferences
+│   └── public/images/               # Optimized WebP medical microscopy & UI assets
+├── models/
+│   └── morphology_model.keras       # Trained EfficientNetB0 Keras 3 weights
+├── docs/
+│   └── screenshots/                 # Verified application screenshots
+├── docker-compose.yml               # Multi-container setup (Frontend, FastAPI, PostgreSQL)
+├── reports.db                       # SQLite analysis history database
+└── README.md
+```
 
 ---
 
-## ⚠️ Disclaimer
+## Future Enhancements (Planned)
 
-This project is developed strictly for **AI research, educational learning, and portfolio demonstration purposes only**.
+- **Expanded Hematology Pathology Classes**: Extending detection and morphology datasets to cover sickle-cell crisis variants, malarial parasites, and leukocyte differential subtyping (neutrophils, lymphocytes, monocytes, eosinophils, basophils).
+- **Whole-Slide Imaging (WSI) Tiling**: Supporting gigapixel slide tiling for multi-field smear aggregation.
+- **Pathologist Active-Learning Feedback**: Allowing clinicians to confirm or adjust bounding boxes and morphology labels for continuous fine-tuning.
+- **FHIR / HL7 Export Integration**: Standardized interoperability payloads for laboratory information systems (LIS).
 
-AI Hematologist is **not an FDA-approved medical device** and should **not be used for real-world clinical diagnosis, treatment decisions, or patient management**.
+---
 
-The predictions, disease risk assessments, and AI-generated reports are produced using machine learning models and may contain inaccuracies. All medical interpretations require validation and confirmation by a certified hematologist, healthcare professional, and approved clinical testing procedures.
+## Medical Disclaimer
 
-This project demonstrates the application of **Computer Vision, Deep Learning, and Generative AI in medical image analysis** and is intended to showcase AI engineering concepts rather than replace professional medical expertise.
+> **For Research, Educational, and Demonstration Purposes Only**
+>
+> **AI Hematologist** is not a cleared or approved medical device. Image-based blood cell counts, morphological classifications, heuristic risk indices, and AI-generated narratives are experimental outputs and **are not equivalent to a laboratory Complete Blood Count (CBC) or a medical diagnosis**. Always consult a qualified hematologist or licensed healthcare professional for clinical evaluation and patient care decisions.
 
-## 👨‍💻 Author
+---
+
+## Author
 
 **Pratik S Kanoj**  
 *Artificial Intelligence & Data Science Engineer*
 
-I am a passionate AI Engineer specializing in Machine Learning, Computer Vision, and full-stack integration. I build robust, production-ready AI systems that solve real-world problems. My expertise lies in taking complex Deep Learning architectures and deploying them into scalable, user-centric web applications.
-
-### Technical Expertise:
-- **AI & Data Science:** Artificial Intelligence, Machine Learning, Deep Learning, Computer Vision, Generative AI, MLOps, Data Science.
-- **Backend & Cloud:** Python, FastAPI, Docker, RESTful APIs.
-- **Frontend:** React, JavaScript, HTML, CSS.
-
-### Connect with me:
-- 💼 **LinkedIn:** [Pratik S Kanoj](https://www.linkedin.com/in/pratik-s-kanoj-a81432300/)
-- 🐙 **GitHub:** [github.com/PRATIKSK7](https://github.com/PRATIKSK7)
-- ✉️ **Email:** [pratiksk0077@gmail.com](mailto:pratiksk0077@gmail.com)
-
-*If you found this project interesting or helpful, please consider giving it a ⭐ on GitHub!*
+- **GitHub:** [github.com/PRATIKSK7](https://github.com/PRATIKSK7)
+- **LinkedIn:** [Pratik S Kanoj](https://www.linkedin.com/in/pratik-s-kanoj-a81432300/)
+- **Email:** [pratiksk0077@gmail.com](mailto:pratiksk0077@gmail.com)
